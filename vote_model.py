@@ -1,16 +1,24 @@
+"""Stores candidates, votes, and voter records in CSV files"""
+
 import csv
+from pathlib import Path
 
 class VoteModel:
+    """Handles reading and updating the app CSV data"""
 
-    def __init__(self, csv_path):
+    def __init__(self, csv_path: Path) -> None:
+        """Set the vote and voters CSV path at initialization"""
         self.csv_path = csv_path
         self.voters_csv_path = csv_path.with_name("voters.csv")
         self.candidates = {}
 
-    def voter_id_has_voted(self, voter_id):
+    def voter_id_has_voted(self, voter_id: str) -> bool:
+        """Check whether this numeric voter ID is already in the voter CSV"""
         voter_id = voter_id.strip()
         if not voter_id:
             raise ValueError("Voter ID cannot be blank.")
+        if not voter_id.isascii() or not voter_id.isdecimal():
+            raise ValueError("Voter ID must contain only numbers.")
 
         with self.voters_csv_path.open(
             mode="r", newline=""
@@ -24,7 +32,8 @@ class VoteModel:
 
         return False
 
-    def initialize_csv(self):
+    def initialize_csv(self) -> None:
+        """Create both CSV files with header rows if they do not exist"""
         if not self.csv_path.exists():
             with self.csv_path.open(
                 mode="w", newline=""
@@ -43,7 +52,8 @@ class VoteModel:
                 )
                 writer.writeheader()
 
-    def load_votes(self):
+    def load_votes(self) -> dict[str, int]:
+        """Read candidate totals and handle invalid or negative values"""
         with self.csv_path.open(
             mode="r", newline=""
         ) as csv_file:
@@ -68,7 +78,8 @@ class VoteModel:
 
             return vote_data
 
-    def load_candidates(self):
+    def load_candidates(self) -> dict[int, str]:
+        """Give each candidate an ID based on its row order in the CSV"""
         vote_data = self.load_votes()
         candidates = {
             candidate_id: candidate
@@ -81,7 +92,8 @@ class VoteModel:
         self.candidates = candidates
         return candidates
 
-    def save_votes(self, vote_data):
+    def save_votes(self, vote_data: dict[str, int]) -> None:
+        """Rewrite the vote CSV with the supplied candidate totals"""
         with self.csv_path.open(
             mode="w", newline=""
         ) as csv_file:
@@ -92,7 +104,8 @@ class VoteModel:
             for candidate, votes in vote_data.items():
                 writer.writerow({"candidate": candidate, "votes": votes})
 
-    def cast_vote(self, candidate_id, voter_id):
+    def cast_vote(self, candidate_id: int, voter_id: str) -> None:
+        """Add one tally for a candidate and record that the voter used ID"""
         if not self.candidates:
             self.load_candidates()
 
