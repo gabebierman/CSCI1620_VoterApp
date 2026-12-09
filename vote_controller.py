@@ -2,7 +2,6 @@
 
 import sys
 from pathlib import Path
-from typing import NoReturn
 
 from PyQt6.QtWidgets import QApplication
 
@@ -38,8 +37,12 @@ class VoteController:
             self.view.show_error("Enter a voter ID.")
             return
 
+        if not voter_id.isascii() or not voter_id.isdecimal():
+            self.view.show_error("Voter ID must contain only numbers.")
+            return
+
         already_used = self.model.voter_id_has_voted(voter_id)
-        
+
         if already_used:
             self.view.show_validation_status("Already Voted")
         else:
@@ -72,12 +75,11 @@ def main():
 
     project_folder = Path(__file__).resolve().parent
     csv_path = project_folder / "votes.csv"
-    ui_path = project_folder / "gui.ui"
 
     model = VoteModel(csv_path)
     model.initialize_csv()
 
-    view = VoteView(ui_path)
+    view = VoteView()
     controller = VoteController(model, view)
     controller.connect_buttons()
 

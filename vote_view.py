@@ -1,18 +1,17 @@
 """Qt interface for the voter app"""
 
-from pathlib import Path
-
-from PyQt6 import uic
 from PyQt6.QtWidgets import QMainWindow
 
+from gui import Ui_MainWindow
 
-class VoteView(QMainWindow):
+
+class VoteView(QMainWindow, Ui_MainWindow):
     """Shows the voting form and results."""
 
-    def __init__(self, ui_path: Path) -> None:
-        """Load the UI file and keep the vote area hidden at first"""
+    def __init__(self) -> None:
+        """Set up the generated UI and keep the vote area hidden at first"""
         super().__init__()
-        uic.loadUi(str(ui_path), self)
+        self.setupUi(self)
         self.set_vote_options_visible(False)
 
     def candidate_menu(self) -> int:
